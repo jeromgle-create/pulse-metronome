@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PULSE — 스튜디오 메트로놈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0c0d10;
+      --bg-surface: #15171c;
+      --bg-elevated: #1e2128;
+      --bg-interactive: #272b34;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f5f7;
+      --text-secondary: #9aa1ae;
+      --text-muted: #656c7a;
+      --accent-primary: #ff6b2b;
+      --accent-glow: rgba(255, 107, 43, 0.32);
+      --accent-soft: rgba(255, 107, 43, 0.14);
+      --beat-normal: #38bdf8;
+      --beat-normal-glow: rgba(56, 189, 248, 0.28);
+      --sub-color: #818cf8;
+      --success: #34d399;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 107, 43, 0.07) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.05) 0%, transparent 45%);
+      transition: box-shadow 0.08s ease-out;
+    }
+
+    body.flash-accent {
+      box-shadow: inset 0 0 80px rgba(255, 107, 43, 0.22);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent-primary);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-reset {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 2px;
+      border-radius: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .timer-reset:hover {
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: rgba(255, 107, 43, 0.4);
+    }
+
+    /* Main Console */
+    .console-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Pendulum + Beat Stage */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (min-width: 640px) {
+      .stage-grid {
+        grid-template-columns: 200px 1fr;
+        gap: 28px;
+      }
+    }
+
+    /* Analog Pendulum */
+    .pendulum-box {
+      position: relative;
+      height: 168px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14px;
+    }
+
+    .pendulum-scale {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 70px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .pendulum-arm {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      width: 4px;
+      height: 118px;
+      margin-left: -2px;
+      background: linear-gradient(to top, #525866, #d1d5db);
+      border-radius: 99px;
+      transform-origin: bottom center;
+      transform: rotate(0deg);
+      will-change: transform;
+    }
+
+    .pendulum-weight {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: top 0.2s ease;
+    }
+
+    .pendulum-pivot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--text-secondary);
+      z-index: 2;
+    }
+
+    .pendulum-status {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .pendulum-status.running {
+      color: var(--success);
+    }
+
+    /* BPM Hero */
+    .bpm-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .bpm-hero {
+        align-items: stretch;
+      }
+    }
+
+    .bpm-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .tempo-marking {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .measure-counter {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-display-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bpm-step-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .step-btn {
+      min-width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--bg-interactive);
+      border-color: var(--border-strong);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .bpm-readout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .bpm-number-input {
+      width: 132px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: clamp(3rem, 7vw, 4rem);
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s ease;
+      -moz-appearance: textfield;
+    }
+
+    .bpm-number-input::-webkit-outer-spin-button,
+    .bpm-number-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .bpm-number-input:focus {
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .bpm-unit {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+
+    /* Slider */
+    .slider-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-bound {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      width: 28px;
+      text-align: center;
+    }
+
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: var(--bg-interactive);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid var(--accent-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Beat Strip */
+    .beat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .beat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .beat-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .beat-leds {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .beat-pill {
+      flex: 1;
+      min-width: 44px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .beat-pill:hover {
+      border-color: var(--border-strong);
+    }
+
+    .beat-pill .beat-num {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .beat-pill .beat-dot {
+      width: 10px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--text-muted);
+    }
+
+    /* Accent levels */
+    .beat-pill[data-level="2"] .beat-dot {
+      width: 18px;
+      background: var(--accent-primary);
+    }
+    .beat-pill[data-level="2"] .beat-num {
+      color: var(--text-primary);
+    }
+
+    .beat-pill[data-level="1"] .beat-dot {
+      width: 12px;
+      background: var(--beat-normal);
+    }
+
+    .beat-pill[data-level="0"] {
+      opacity: 0.42;
+      background: var(--bg-surface);
+    }
+    .beat-pill[data-level="0"] .beat-dot {
+      width: 6px;
+      background: var(--text-muted);
+    }
+
+    /* Active flash states */
+    .beat-pill.is-active[data-level="2"] {
+      background: rgba(255, 107, 43, 0.22);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 20px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .beat-pill.is-active[data-level="1"] {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--beat-normal);
+      box-shadow: 0 0 16px var(--beat-normal-glow);
+      transform: translateY(-2px);
+    }
+
+    .beat-pill.is-active[data-level="0"] {
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+    }
+
+    /* Primary Transport Row */
+    .transport-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .play-btn {
+      height: 58px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 107, 43, 0.28);
+      transition: all 0.15s ease;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .play-btn:active {
+      transform: scale(0.985);
+    }
+
+    .play-btn.playing {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-primary);
+      box-shadow: 0 0 24px rgba(255, 107, 43, 0.18);
+    }
+
+    .tap-btn {
+      height: 58px;
+      padding: 0 24px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      transition: all 0.12s ease;
+    }
+
+    .tap-btn:hover {
+      background: var(--bg-interactive);
+    }
+
+    .tap-btn:active, .tap-btn.tapped {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      transform: scale(0.97);
+    }
+
+    .tap-sub {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .controls-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .panel-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .segmented-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 52px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-interactive);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .custom-sig {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-interactive);
+    }
+
+    .sig-readout {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      min-width: 36px;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    /* Volume & Sound */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .volume-val {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Tempo Trainer */
+    .trainer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-interactive);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background 0.15s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="checkbox"].sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    input[type="checkbox"]:checked + .toggle-track {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+    }
+
+    input[type="checkbox"]:checked + .toggle-track::after {
+      transform: translateX(18px);
+      background: var(--accent-primary);
+    }
+
+    .trainer-fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      opacity: 0.5;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .trainer-fields.enabled {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    /* Footer Shortcuts */
+    .shortcut-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L5 21h14L12 3z" />
+            <path d="M12 16l5-8" />
+            <circle cx="12" cy="16" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PULSE</div>
+          <div class="brand-sub">정밀 스튜디오 메트로놈</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="timer-pill" title="연습 시간">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span id="practiceTimer">00:00</span>
+          <button type="button" class="timer-reset" id="resetTimerBtn" aria-label="연습 타이머 초기화" title="타이머 초기화">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="icon-btn active" id="flashToggleBtn" aria-label="첫 박 화면 깜빡임" title="첫 박 화면 플래시 켜기/끄기">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Console -->
+    <section class="console-card" aria-label="메트로놈 컨트롤">
+      <div class="stage-grid">
+        <!-- Analog Pendulum -->
+        <div class="pendulum-box" aria-hidden="true">
+          <span class="pendulum-status" id="pendulumStatus">STANDBY</span>
+          <svg class="pendulum-scale" viewBox="0 0 140 70">
+            <path d="M 15 62 A 65 65 0 0 1 125 62" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="3 5" />
+            <line x1="70" y1="6" x2="70" y2="16" stroke="rgba(255,107,43,0.8)" stroke-width="2" />
+          </svg>
+          <div class="pendulum-arm" id="pendulumArm">
+            <div class="pendulum-weight" id="pendulumWeight"></div>
+          </div>
+          <div class="pendulum-pivot"></div>
+        </div>
+
+        <!-- BPM Hero -->
+        <div class="bpm-hero">
+          <div class="bpm-top-row">
+            <span class="tempo-marking" id="tempoMarking">Moderato · 보통 빠르게</span>
+            <span class="measure-counter" id="measureCounter">마디 0</span>
+          </div>
+
+          <div class="bpm-display-wrap">
+            <div class="bpm-step-group">
+              <button type="button" class="step-btn" data-delta="-5" aria-label="BPM 5 감소">-5</button>
+              <button type="button" class="step-btn" data-delta="-1" aria-label="BPM 1 감소">-1</button>
+            </div>
+
+            <div class="bpm-readout">
+              <input type="number" id="bpmInput" class="bpm-number-input" min="20" max="300" value="120" aria-label="BPM 수치 입력" />
+              <span class="bpm-unit">BPM</span>
+            </div>
+
+            <div class="bpm-step-group">
+              <button type="button" class="step-btn" data-delta="1" aria-label="BPM 1 증가">+1</button>
+              <button type="button" class="step-btn" data-delta="5" aria-label="BPM 5 증가">+5</button>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <span class="slider-bound">20</span>
+            <input type="range" id="bpmSlider" class="studio-slider" min="20" max="300" value="120" aria-label="BPM 슬라이더" />
+            <span class="slider-bound">300</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat Accent Strip -->
+      <div class="beat-section">
+        <div class="beat-header">
+          <span class="section-label">박자 강약 설정 (클릭하여 강박 / 약박 / 묵음 전환)</span>
+          <span class="beat-hint" id="beatHint">4/4 박자</span>
+        </div>
+        <div class="beat-leds" id="beatLeds"></div>
+      </div>
+
+      <!-- Play & Tap -->
+      <div class="transport-row">
+        <button type="button" class="play-btn" id="playBtn">
+          <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 3 20 12 6 21 6 3" />
+          </svg>
+          <span id="playLabel">시작하기</span>
+        </button>
+
+        <button type="button" class="tap-btn" id="tapBtn">
+          <span>TAP</span>
+          <span class="tap-sub">템포 측정</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Secondary Panels -->
+    <div class="controls-grid">
+      <!-- Time Signature & Subdivision -->
+      <section class="panel-box" aria-label="박자 및 리듬 쪼개기">
+        <div class="panel-head">
+          <span class="section-label">박자표</span>
+          <div class="custom-sig">
+            <button type="button" class="mini-btn" id="beatsMinusBtn" aria-label="박자 수 줄이기">-</button>
+            <span class="sig-readout" id="sigReadout">4/4</span>
+            <button type="button" class="mini-btn" id="beatsPlusBtn" aria-label="박자 수 늘리기">+</button>
+          </div>
+        </div>
+        <div class="segmented-row" id="sigPresets">
+          <button type="button" class="seg-btn" data-beats="2" data-unit="4">2/4</button>
+          <button type="button" class="seg-btn" data-beats="3" data-unit="4">3/4</button>
+          <button type="button" class="seg-btn active" data-beats="4" data-unit="4">4/4</button>
+          <button type="button" class="seg-btn" data-beats="6" data-unit="8">6/8</button>
+        </div>
+
+        <div class="panel-head" style="margin-top: 4px;">
+          <span class="section-label">리듬 쪼개기 (Subdivision)</span>
+        </div>
+        <div class="segmented-row" id="subdivRow">
+          <button type="button" class="seg-btn active" data-sub="1" title="4분음표">1박</button>
+          <button type="button" class="seg-btn" data-sub="2" title="8분음표">2분할</button>
+          <button type="button" class="seg-btn" data-sub="3" title="셋잇단음표">3연음</button>
+          <button type="button" class="seg-btn" data-sub="4" title="16분음표">4분할</button>
+        </div>
+      </section>
+
+      <!-- Sound & Volume -->
+      <section class="panel-box" aria-label="음색 및 볼륨">
+        <div class="panel-head">
+          <span class="section-label">클릭 음색</span>
+        </div>
+        <div class="segmented-row" id="soundRow">
+          <button type="button" class="seg-btn active" data-sound="wood">우드블록</button>
+          <button type="button" class="seg-btn" data-sound="digital">디지털</button>
+          <button type="button" class="seg-btn" data-sound="analog">아날로그</button>
+          <button type="button" class="seg-btn" data-sound="drum">드럼</button>
+        </div>
+
+        <div class="panel-head" style="margin-top: 4px;">
+          <span class="section-label">마스터 볼륨</span>
+          <span class="volume-val" id="volumeVal">80%</span>
+        </div>
+        <div class="volume-row">
+          <button type="button" class="icon-btn" id="muteBtn" aria-label="음소거 전환" style="width: 34px; height: 34px;">
+            <svg id="volIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <input type="range" id="volumeSlider" class="studio-slider" min="0" max="100" value="80" aria-label="마스터 볼륨 슬라이더" />
+        </div>
+      </section>
+    </div>
+
+    <!-- Tempo Trainer -->
+    <section class="trainer-card" aria-label="점진적 템포 트레이너">
+      <div class="panel-head">
+        <label class="switch-label" for="trainerToggle">
+          <input type="checkbox" id="trainerToggle" class="sr-only" />
+          <span class="toggle-track"></span>
+          <span>점진적 템포 업 (Tempo Trainer)</span>
+        </label>
+        <span class="beat-hint" id="trainerStatus">비활성</span>
+      </div>
+      <div class="trainer-fields" id="trainerFields">
+        <div class="field-group">
+          <label for="trainerBars">마디마다</label>
+          <input type="number" id="trainerBars" class="field-input" min="1" max="32" value="4" />
+        </div>
+        <div class="field-group">
+          <label for="trainerStep">BPM 증가</label>
+          <input type="number" id="trainerStep" class="field-input" min="1" max="20" value="5" />
+        </div>
+        <div class="field-group">
+          <label for="trainerMax">목표 BPM</label>
+          <input type="number" id="trainerMax" class="field-input" min="30" max="300" value="160" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Keyboard Hints -->
+    <footer class="shortcut-bar">
+      <span><kbd class="kbd">Space</kbd>재생 / 정지</span>
+      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd>BPM ±1</span>
+      <span><kbd class="kbd">Shift+↑↓</kbd>BPM ±5</span>
+      <span><kbd class="kbd">T</kbd>탭 템포</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      // State
+      const state = {
+        bpm: 120,
+        beatsPerMeasure: 4,
+        beatUnit: 4,
+        subdivision: 1,
+        sound: 'wood',
+        volume: 0.8,
+        muted: false,
+        flashEnabled: true,
+        isPlaying: false,
+        accents: [2, 1, 1, 1], // 2: 강박, 1: 약박, 0: 묵음
+        trainer: {
+          enabled: false,
+          everyBars: 4,
+          stepBpm: 5,
+          maxBpm: 160,
+          barsElapsed: 0
+        },
+        practiceSeconds: 0,
+        measureCount: 0
+      };
+
+      // Audio Scheduler State
+      let audioCtx = null;
+      let schedulerTimer = null;
+      let nextNoteTime = 0;
+      let currentSubStep = 0; // 0 .. (beatsPerMeasure * subdivision - 1)
+      const lookaheadMs = 25;
+      const scheduleAheadSec = 0.12;
+      const visualQueue = [];
+      let rafId = null;
+      let timerInterval = null;
+      let tapTimes = [];
+
+      // DOM Elements
+      const bpmInput = document.getElementById('bpmInput');
+      const bpmSlider = document.getElementById('bpmSlider');
+      const tempoMarkingEl = document.getElementById('tempoMarking');
+      const measureCounterEl = document.getElementById('measureCounter');
+      const beatLedsEl = document.getElementById('beatLeds');
+      const beatHintEl = document.getElementById('beatHint');
+      const sigReadoutEl = document.getElementById('sigReadout');
+      const playBtn = document.getElementById('playBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playLabel = document.getElementById('playLabel');
+      const tapBtn = document.getElementById('tapBtn');
+      const pendulumArm = document.getElementById('pendulumArm');
+      const pendulumWeight = document.getElementById('pendulumWeight');
+      const pendulumStatus = document.getElementById('pendulumStatus');
+      const practiceTimerEl = document.getElementById('practiceTimer');
+      const resetTimerBtn = document.getElementById('resetTimerBtn');
+      const flashToggleBtn = document.getElementById('flashToggleBtn');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeVal = document.getElementById('volumeVal');
+      const muteBtn = document.getElementById('muteBtn');
+      const volIcon = document.getElementById('volIcon');
+      const trainerToggle = document.getElementById('trainerToggle');
+      const trainerFields = document.getElementById('trainerFields');
+      const trainerStatus = document.getElementById('trainerStatus');
+      const trainerBars = document.getElementById('trainerBars');
+      const trainerStep = document.getElementById('trainerStep');
+      const trainerMax = document.getElementById('trainerMax');
+
+      // Helpers
+      function getTempoMarking(bpm) {
+        if (bpm < 45) return 'Grave · 아주 느리고 장중하게';
+        if (bpm < 60) return 'Largo · 느리고 폭넓게';
+        if (bpm < 72) return 'Adagio · 느리고 편안하게';
+        if (bpm < 92) return 'Andante · 걷는 속도로';
+        if (bpm < 112) return 'Moderato · 보통 빠르게';
+        if (bpm < 136) return 'Allegro · 빠르고 경쾌하게';
+        if (bpm < 168) return 'Vivace · 생기 있고 빠르게';
+        return 'Presto · 매우 빠르게';
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function setBpm(newBpm) {
+        const clamped = clamp(Math.round(newBpm), 20, 300);
+        state.bpm = clamped;
+        bpmInput.value = clamped;
+        bpmSlider.value = clamped;
+        tempoMarkingEl.textContent = getTempoMarking(clamped);
+
+        // Adjust pendulum weight position visually (higher BPM -> weight closer to pivot)
+        const ratio = (clamped - 20) / 280;
+        const topPx = 14 + ratio * 52;
+        pendulumWeight.style.top = `${topPx}px`;
+      }
+
+      function syncAccentsLength() {
+        const target = state.beatsPerMeasure;
+        while (state.accents.length < target) {
+          state.accents.push(1);
+        }
+        if (state.accents.length > target) {
+          state.accents.length = target;
+        }
+      }
+
+      function renderBeatLeds() {
+        syncAccentsLength();
+        beatLedsEl.innerHTML = '';
+        for (let i = 0; i < state.beatsPerMeasure; i++) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'beat-pill';
+          pill.dataset.index = String(i);
+          pill.dataset.level = String(state.accents[i]);
+          pill.setAttribute('aria-label', `${i + 1}박자 강약 전환`);
+          pill.innerHTML = `<span class="beat-num">${i + 1}</span><span class="beat-dot"></span>`;
+          pill.addEventListener('click', () => {
+            const nextLevel = (state.accents[i] + 2) % 3; // 2 -> 1 -> 0 -> 2
+            state.accents[i] = nextLevel;
+            pill.dataset.level = String(nextLevel);
+          });
+          beatLedsEl.appendChild(pill);
+        }
+        sigReadoutEl.textContent = `${state.beatsPerMeasure}/${state.beatUnit}`;
+        beatHintEl.textContent = `${state.beatsPerMeasure}/${state.beatUnit} 박자`;
+      }
+
+      // Audio Synthesis
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playClickSound(time, accentLevel, isSubdivision) {
+        if (!audioCtx || state.muted || state.volume <= 0) return;
+        if (accentLevel === 0 && !isSubdivision) return;
+        if (accentLevel === 0 && isSubdivision) return;
+
+        const masterGain = audioCtx.createGain();
+        const levelGain = isSubdivision ? 0.35 : (accentLevel === 2 ? 1.0 : 0.65);
+        const peak = state.volume * levelGain;
+        masterGain.connect(audioCtx.destination);
+
+        const sound = state.sound;
+
+        if (sound === 'wood') {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'triangle';
+          const freq = isSubdivision ? 720 : (accentLevel === 2 ? 1280 : 920);
+          osc.frequency.setValueAtTime(freq, time);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.65, time + 0.035);
+          masterGain.gain.setValueAtTime(0.0001, time);
+          masterGain.gain.linearRampToValueAtTime(peak, time + 0.002);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.048);
+          osc.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.055);
+        } else if (sound === 'digital') {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          const freq = isSubdivision ? 660 : (accentLevel === 2 ? 1560 : 1040);
+          osc.frequency.setValueAtTime(freq, time);
+          masterGain.gain.setValueAtTime(0.0001, time);
+          masterGain.gain.linearRampToValueAtTime(peak * 0.85, time + 0.002);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+          osc.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.06);
+        } else if (sound === 'analog') {
+          // Short filtered noise + click transient
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.03);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.18));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(isSubdivision ? 1400 : (accentLevel === 2 ? 2400 : 1750), time);
+          filter.Q.setValueAtTime(3.2, time);
+
+          masterGain.gain.setValueAtTime(peak * 1.3, time);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
+          noise.connect(filter);
+          filter.connect(masterGain);
+          noise.start(time);
+        } else if (sound === 'drum') {
+          if (isSubdivision) {
+            // Hi-hat tick
+            const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(6500, time);
+            masterGain.gain.setValueAtTime(peak * 0.8, time);
+            noise.connect(hp);
+            hp.connect(masterGain);
+            noise.start(time);
+          } else {
+            // Kick / Rimshot
+            const osc = audioCtx.createOscillator();
+            osc.type = accentLevel === 2 ? 'sine' : 'triangle';
+            const startF = accentLevel === 2 ? 180 : 320;
+            const endF = accentLevel === 2 ? 52 : 110;
+            osc.frequency.setValueAtTime(startF, time);
+            osc.frequency.exponentialRampToValueAtTime(endF, time + 0.06);
+            masterGain.gain.setValueAtTime(peak * 1.1, time);
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+            osc.connect(masterGain);
+            osc.start(time);
+            osc.stop(time + 0.09);
+          }
+        }
+      }
+
+      // Scheduler
+      function scheduleNote(subStep, time) {
+        const sub = state.subdivision;
+        const beatIndex = Math.floor(subStep / sub);
+        const isMainBeat = (subStep % sub) === 0;
+        const accentLevel = state.accents[beatIndex] ?? 1;
+
+        playClickSound(time, accentLevel, !isMainBeat);
+
+        if (isMainBeat) {
+          const isNewMeasure = beatIndex === 0;
+          visualQueue.push({
+            beatIndex,
+            accentLevel,
+            isNewMeasure,
+            time
+          });
+        }
+      }
+
+      function advanceNote() {
+        const secondsPerBeat = 60.0 / state.bpm;
+        const secondsPerSub = secondsPerBeat / state.subdivision;
+        nextNoteTime += secondsPerSub;
+
+        const totalSteps = state.beatsPerMeasure * state.subdivision;
+        currentSubStep = (currentSubStep + 1) % totalSteps;
+
+        if (currentSubStep === 0) {
+          state.measureCount += 1;
+          measureCounterEl.textContent = `마디 ${state.measureCount}`;
+
+          if (state.trainer.enabled && state.bpm < state.trainer.maxBpm) {
+            state.trainer.barsElapsed += 1;
+            if (state.trainer.barsElapsed >= state.trainer.everyBars) {
+              state.trainer.barsElapsed = 0;
+              const next = Math.min(state.trainer.maxBpm, state.bpm + state.trainer.stepBpm);
+              setBpm(next);
+            }
+            updateTrainerStatus();
+          }
+        }
+      }
+
+      function scheduler() {
+        while (nextNoteTime < audioCtx.currentTime + scheduleAheadSec) {
+          scheduleNote(currentSubStep, nextNoteTime);
+          advanceNote();
+        }
+      }
+
+      // Visual Animation Loop
+      let lastDrawnBeat = -1;
+      let pendulumDir = 1;
+      let lastSwingStart = 0;
+
+      function drawVisuals() {
+        if (!state.isPlaying) return;
+        const now = audioCtx.currentTime;
+
+        while (visualQueue.length && visualQueue[0].time <= now + 0.01) {
+          const evt = visualQueue.shift();
+          highlightBeat(evt.beatIndex, evt.accentLevel, evt.isNewMeasure);
+          pendulumDir *= -1;
+          lastSwingStart = performance.now();
+        }
+
+        // Smooth pendulum swing
+        const beatDurationMs = (60 / state.bpm) * 1000;
+        const elapsed = Math.min(1, (performance.now() - lastSwingStart) / beatDurationMs);
+        const eased = 0.5 - 0.5 * Math.cos(elapsed * Math.PI);
+        const maxAngle = 28;
+        const angle = pendulumDir === 1
+          ? -maxAngle + eased * (maxAngle * 2)
+          : maxAngle - eased * (maxAngle * 2);
+        pendulumArm.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+        rafId = requestAnimationFrame(drawVisuals);
+      }
+
+      function highlightBeat(beatIndex, accentLevel, isNewMeasure) {
+        const pills = beatLedsEl.querySelectorAll('.beat-pill');
+        pills.forEach((p, idx) => {
+          p.classList.toggle('is-active', idx === beatIndex);
+        });
+
+        if (isNewMeasure && accentLevel === 2 && state.flashEnabled) {
+          document.body.classList.add('flash-accent');
+          setTimeout(() => document.body.classList.remove('flash-accent'), 90);
+        }
+      }
+
+      function startMetronome() {
+        ensureAudioContext();
+        state.isPlaying = true;
+        state.measureCount = 0;
+        state.trainer.barsElapsed = 0;
+        currentSubStep = 0;
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        visualQueue.length = 0;
+        lastSwingStart = performance.now();
+
+        schedulerTimer = setInterval(scheduler, lookaheadMs);
+        rafId = requestAnimationFrame(drawVisuals);
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          state.practiceSeconds += 1;
+          practiceTimerEl.textContent = formatTime(state.practiceSeconds);
+        }, 1000);
+
+        playBtn.classList.add('playing');
+        playLabel.textContent = '정지하기';
+        playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>';
+        pendulumStatus.textContent = 'RUNNING';
+        pendulumStatus.classList.add('running');
+        measureCounterEl.textContent = '마디 0';
+        updateTrainerStatus();
+      }
+
+      function stopMetronome() {
+        state.isPlaying = false;
+        clearInterval(schedulerTimer);
+        clearInterval(timerInterval);
+        cancelAnimationFrame(rafId);
+        visualQueue.length = 0;
+
+        beatLedsEl.querySelectorAll('.beat-pill').forEach(p => p.classList.remove('is-active'));
+        pendulumArm.style.transform = 'rotate(0deg)';
+        playBtn.classList.remove('playing');
+        playLabel.textContent = '시작하기';
+        playIcon.innerHTML = '<polygon points="6 3 20 12 6 21 6 3" />';
+        pendulumStatus.textContent = 'STANDBY';
+        pendulumStatus.classList.remove('running');
+        updateTrainerStatus();
+      }
+
+      function togglePlay() {
+        if (state.isPlaying) {
+          stopMetronome();
+        } else {
+          startMetronome();
+        }
+      }
+
+      function handleTapTempo() {
+        ensureAudioContext();
+        const now = performance.now();
+        if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) {
+          tapTimes = [];
+        }
+        tapTimes.push(now);
+        if (tapTimes.length > 6) {
+          tapTimes.shift();
+        }
+
+        tapBtn.classList.add('tapped');
+        setTimeout(() => tapBtn.classList.remove('tapped'), 110);
+
+        if (tapTimes.length >= 2) {
+          let sum = 0;
+          for (let i = 1; i < tapTimes.length; i++) {
+            sum += tapTimes[i] - tapTimes[i - 1];
+          }
+          const avgMs = sum / (tapTimes.length - 1);
+          const detectedBpm = 60000 / avgMs;
+          setBpm(detectedBpm);
+        }
+      }
+
+      function updateTrainerStatus() {
+        if (!state.trainer.enabled) {
+          trainerStatus.textContent = '비활성';
+          return;
+        }
+        if (state.bpm >= state.trainer.maxBpm) {
+          trainerStatus.textContent = `목표 ${state.trainer.maxBpm} BPM 도달`;
+          return;
+        }
+        const rem = state.trainer.everyBars - state.trainer.barsElapsed;
+        trainerStatus.textContent = state.isPlaying
+          ? `${rem}마디 후 +${state.trainer.stepBpm} BPM`
+          : `${state.trainer.everyBars}마디마다 +${state.trainer.stepBpm} BPM`;
+      }
+
+      function updateVolumeUI() {
+        const pct = state.muted ? 0 : Math.round(state.volume * 100);
+        volumeVal.textContent = `${pct}%`;
+        muteBtn.classList.toggle('active', state.muted);
+        if (state.muted || pct === 0) {
+          volIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+        } else {
+          volIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+        }
+      }
+
+      // Event Listeners
+      playBtn.addEventListener('click', togglePlay);
+      tapBtn.addEventListener('click', handleTapTempo);
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.delta);
+          setBpm(state.bpm + delta);
+        });
+      });
+
+      bpmSlider.addEventListener('input', (e) => {
+        setBpm(Number(e.target.value));
+      });
+
+      bpmInput.addEventListener('change', (e) => {
+        const val = Number(e.target.value);
+        setBpm(Number.isFinite(val) ? val : 120);
+      });
+
+      // Signature Presets
+      document.querySelectorAll('#sigPresets .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sigPresets .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.beatsPerMeasure = Number(btn.dataset.beats);
+          state.beatUnit = Number(btn.dataset.unit);
+          state.accents = Array.from({ length: state.beatsPerMeasure }, (_, idx) => (idx === 0 ? 2 : 1));
+          currentSubStep = 0;
+          renderBeatLeds();
+        });
+      });
+
+      document.getElementById('beatsMinusBtn').addEventListener('click', () => {
+        if (state.beatsPerMeasure > 1) {
+          state.beatsPerMeasure -= 1;
+          document.querySelectorAll('#sigPresets .seg-btn').forEach(b => b.classList.remove('active'));
+          currentSubStep = 0;
+          renderBeatLeds();
+        }
+      });
+
+      document.getElementById('beatsPlusBtn').addEventListener('click', () => {
+        if (state.beatsPerMeasure < 12) {
+          state.beatsPerMeasure += 1;
+          document.querySelectorAll('#sigPresets .seg-btn').forEach(b => b.classList.remove('active'));
+          currentSubStep = 0;
+          renderBeatLeds();
+        }
+      });
+
+      // Subdivisions
+      document.querySelectorAll('#subdivRow .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#subdivRow .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.subdivision = Number(btn.dataset.sub);
+          currentSubStep = 0;
+        });
+      });
+
+      // Sounds
+      document.querySelectorAll('#soundRow .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#soundRow .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.sound = btn.dataset.sound;
+        });
+      });
+
+      // Volume & Mute
+      volumeSlider.addEventListener('input', (e) => {
+        state.volume = Number(e.target.value) / 100;
+        if (state.volume > 0 && state.muted) state.muted = false;
+        updateVolumeUI();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        updateVolumeUI();
+      });
+
+      // Flash & Timer
+      flashToggleBtn.addEventListener('click', () => {
+        state.flashEnabled = !state.flashEnabled;
+        flashToggleBtn.classList.toggle('active', state.flashEnabled);
+      });
+
+      resetTimerBtn.addEventListener('click', () => {
+        state.practiceSeconds = 0;
+        practiceTimerEl.textContent = '00:00';
+      });
+
+      // Tempo Trainer
+      trainerToggle.addEventListener('change', () => {
+        state.trainer.enabled = trainerToggle.checked;
+        state.trainer.barsElapsed = 0;
+        trainerFields.classList.toggle('enabled', state.trainer.enabled);
+        updateTrainerStatus();
+      });
+
+      trainerBars.addEventListener('change', () => {
+        state.trainer.everyBars = clamp(Number(trainerBars.value) || 4, 1, 32);
+        trainerBars.value = state.trainer.everyBars;
+        updateTrainerStatus();
+      });
+
+      trainerStep.addEventListener('change', () => {
+        state.trainer.stepBpm = clamp(Number(trainerStep.value) || 5, 1, 20);
+        trainerStep.value = state.trainer.stepBpm;
+        updateTrainerStatus();
+      });
+
+      trainerMax.addEventListener('change', () => {
+        state.trainer.maxBpm = clamp(Number(trainerMax.value) || 160, 30, 300);
+        trainerMax.value = state.trainer.maxBpm;
+        updateTrainerStatus();
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' && document.activeElement.type === 'number') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'ArrowUp') {
+          e.preventDefault();
+          setBpm(state.bpm + (e.shiftKey ? 5 : 1));
+        } else if (e.code === 'ArrowDown') {
+          e.preventDefault();
+          setBpm(state.bpm - (e.shiftKey ? 5 : 1));
+        } else if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          handleTapTempo();
+        }
+      });
+
+      // Init
+      setBpm(120);
+      renderBeatLeds();
+      updateVolumeUI();
+      updateTrainerStatus();
+    })();
+  </script>
+</body>
+</html>
